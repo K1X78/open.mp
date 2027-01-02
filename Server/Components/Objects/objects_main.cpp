@@ -112,7 +112,8 @@ void ObjectComponent::onPlayerStreamIn(IPlayer& player, IPlayer& forPlayer)
 	{
 		for (PlayerObject* object : forPlayerObjectData->getAttachedToPlayerObjects())
 		{
-			if (object->getAttachmentData().ID == pid)
+			const ObjectAttachmentData& attachment = object->getAttachmentData();
+			if (attachment.type == ObjectAttachmentData::Type::Player && attachment.ID == pid)
 			{
 				object->createForPlayer();
 			}
@@ -128,7 +129,8 @@ void ObjectComponent::onPlayerStreamOut(IPlayer& player, IPlayer& forPlayer)
 	{
 		for (PlayerObject* object : objectData->getAttachedToPlayerObjects())
 		{
-			if (object->getAttachmentData().ID == pid)
+			const ObjectAttachmentData& attachment = object->getAttachmentData();
+			if (attachment.type == ObjectAttachmentData::Type::Player && attachment.ID == pid)
 			{
 				object->destream();
 			}
@@ -139,9 +141,13 @@ void ObjectComponent::onPlayerStreamOut(IPlayer& player, IPlayer& forPlayer)
 void ObjectComponent::onPoolEntryDestroyed(IPlayer& player)
 {
 	const int pid = player.getID();
-	for (IObject* obj : attachedToPlayer)
+
+	// Resetting an attachment removes the object from the list, so loop through a copy.
+	const auto attachedObjects = attachedToPlayer;
+	for (Object* obj : attachedObjects)
 	{
-		if (obj->getAttachmentData().ID == pid)
+		const ObjectAttachmentData& attachment = obj->getAttachmentData();
+		if (attachment.type == ObjectAttachmentData::Type::Player && attachment.ID == pid)
 		{
 			obj->resetAttachment();
 		}
@@ -157,10 +163,11 @@ void ObjectComponent::onPoolEntryDestroyed(IPlayer& player)
 		PlayerObjectData* objectData = queryExtension<PlayerObjectData>(other);
 		if (objectData != nullptr)
 		{
-			for (PlayerObject* object : objectData->getAttachedToPlayerObjects())
+			const auto attachedPlayerObjects = objectData->getAttachedToPlayerObjects();
+			for (PlayerObject* object : attachedPlayerObjects)
 			{
 				const auto& attach = object->getAttachmentData();
-				if (attach.ID == pid)
+				if (attach.type == ObjectAttachmentData::Type::Player && attach.ID == pid)
 				{
 					object->resetAttachment();
 				}
