@@ -2699,8 +2699,13 @@ void NPC::advance(TimePoint now)
 				const PathPoint* nextPoint = currentPath_->getPoint(currentPathPointIndex_);
 				if (nextPoint)
 				{
+					// The event can change or destroy the path, so keep a copy of the point
+					const PathPoint point = *nextPoint;
 					npcComponent_->getEventDispatcher_internal().dispatch(&NPCEventHandler::onNPCFinishMovePathPoint, *this, currentPath_->getID(), finishedPathPoint);
-					move(nextPoint->position, pathMoveType_, pathMoveSpeed_, nextPoint->stopRange);
+					if (movingByPath_)
+					{
+						move(point.position, pathMoveType_, pathMoveSpeed_, point.stopRange);
+					}
 				}
 				else
 				{

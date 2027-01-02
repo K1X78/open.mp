@@ -317,6 +317,16 @@ bool NPCComponent::destroyPath(int pathId)
 	NPCPath* path = pathManager_.get(pathId);
 	if (path)
 	{
+		// Stop the NPCs still using this path, so they don't keep a pointer to it
+		for (auto& _npc : storage)
+		{
+			auto npc = static_cast<NPC*>(_npc);
+			if (npc->getCurrentPath() == path)
+			{
+				npc->stopPath();
+			}
+		}
+
 		pathManager_.destroy(path);
 		return true;
 	}
@@ -325,6 +335,15 @@ bool NPCComponent::destroyPath(int pathId)
 
 void NPCComponent::destroyAllPaths()
 {
+	for (auto& _npc : storage)
+	{
+		auto npc = static_cast<NPC*>(_npc);
+		if (npc->getCurrentPath())
+		{
+			npc->stopPath();
+		}
+	}
+
 	pathManager_.destroyAll();
 }
 

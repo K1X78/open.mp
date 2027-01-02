@@ -360,6 +360,11 @@ public:
 		return followingPlayer_;
 	}
 
+	const NPCPath* getCurrentPath() const
+	{
+		return currentPath_;
+	}
+
 	void resetFollowingPlayer()
 	{
 		followingPlayer_ = nullptr;
